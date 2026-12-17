@@ -10,12 +10,15 @@ import WriteArticle from './pages/WriteArticle'
 import DashBoard from './pages/DashBoard'
 import GenerateImages from './pages/GenerateImages'
 import Community from './pages/Community'
+import { Terms, Privacy } from './pages/Legal'
 
 const App = () => {
   return (
     <div>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         {/* convenience redirects */}
         <Route path="/layout" element={<Navigate to="/ai" replace />} />
         <Route path="/dashboard" element={<Navigate to="/ai" replace />} />

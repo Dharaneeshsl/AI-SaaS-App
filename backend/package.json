@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node src/server.js",
-    "test": "node scripts/test.js && node --test scripts/providers.test.js scripts/store.test.js",
+    "test": "node scripts/test.js && node --test scripts/providers.test.js scripts/text-provider.test.js scripts/store.test.js",
     "lint": "node scripts/lint.js"
   },
   "engines": {

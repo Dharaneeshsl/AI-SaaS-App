@@ -59,12 +59,11 @@ const main = () => {
     process.exit(1)
   }
 
-  if (!fs.existsSync(path.join(frontendDir, 'node_modules'))) {
-    console.error('[setup] frontend/AI-SASS/node_modules missing. Run: npm run install:all')
-    process.exit(1)
-  }
-
   if (!fs.existsSync(distIndex)) {
+    if (!fs.existsSync(path.join(frontendDir, 'node_modules'))) {
+      console.error('[setup] frontend/AI-SASS/node_modules missing. Run: npm run install:all')
+      process.exit(1)
+    }
     console.log('[build] dist/ missing — building frontend...')
     const build = spawn(process.execPath, ['scripts/build.cjs'], { cwd: frontendDir, stdio: 'inherit' })
     build.on('exit', (code) => {
@@ -81,12 +80,25 @@ const main = () => {
 }
 
 const startServers = () => {
-  console.log('[start] launching backend API on :8787 and frontend on :4173 ...')
-  children.push(run('src/server.js', backendDir, 'backend'))
-  children.push(run('scripts/preview.cjs', frontendDir, 'frontend', { ...process.env, PORT: process.env.FRONTEND_PORT || '4173' }))
+  const backendPort = process.env.BACKEND_PORT || '8787'
+  const frontendPort = process.env.FRONTEND_PORT || '4173'
+  console.log(`[start] launching backend API on :${backendPort} and frontend on :${frontendPort} ...`)
+  // The backend listens on loopback by default; the frontend server proxies
+  // same-origin /api requests to it, so only the frontend port is public.
+  children.push(run('src/server.js', backendDir, 'backend', {
+    ...process.env,
+    PORT: backendPort,
+    HOST: process.env.BACKEND_HOST || '127.0.0.1',
+  }))
+  children.push(run('scripts/preview.cjs', frontendDir, 'frontend', {
+    ...process.env,
+    PORT: frontendPort,
+    HOST: process.env.HOST || '127.0.0.1',
+    API_PROXY_ORIGIN: process.env.API_PROXY_ORIGIN || `http://127.0.0.1:${backendPort}`,
+  }))
   console.log('')
-  console.log('  Frontend:  http://127.0.0.1:4173')
-  console.log('  API:       http://127.0.0.1:8787/api/health')
+  console.log(`  Frontend:  http://127.0.0.1:${frontendPort}`)
+  console.log(`  API:       http://127.0.0.1:${frontendPort}/api/health`)
   console.log('')
 }
 

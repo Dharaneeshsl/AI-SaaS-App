@@ -10,7 +10,7 @@ const Footer = () => {
         <div className="md:max-w-96">
            <img src={assets.logo} alt="Quick.Ai" />
             <p className="mt-6 text-sm">
-            Experience the power of AI with QuickAi. <br /> Transform you content creation with our suite of premium AI tools. Write articles, generate images, and enhance your workflow.
+            Experience the power of AI with QuickAi. <br /> Transform your content creation with our suite of premium AI tools. Write articles, generate images, and enhance your workflow.
             </p>
         </div>
         <div className="flex-1 flex items-start md:justify-end gap-20">
@@ -20,6 +20,13 @@ const Footer = () => {
                     <li><Link to="/">Home</Link></li>
                     <li><Link to="/ai">Dashboard</Link></li>
                     <li><Link to="/ai/community">Community</Link></li>
+                </ul>
+            </div>
+            <div>
+                <h2 className="font-semibold mb-5 text-gray-800">Legal</h2>
+                <ul className="text-sm space-y-2">
+                    <li><Link to="/terms">Terms of Service</Link></li>
+                    <li><Link to="/privacy">Privacy Policy</Link></li>
                 </ul>
             </div>
         </div>

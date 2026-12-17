@@ -96,7 +96,7 @@ export const generateArticle = async ({ topic, tone = 'Professional', length = '
     system:
       'You are a senior content writer. Produce clean, well-structured Markdown articles with a clear headline, short scannable sections, and a strong opening. Do not include meta commentary.',
     prompt: `Write a ${safeTone}, ${safeLength} article (${wordTarget} words) about: "${safeTopic}". Use a compelling H1 title, 2-4 section headings, and a concise closing takeaway.`,
-    maxTokens: 3072,
+    maxTokens: 16000,
   })
 }
 
@@ -108,7 +108,7 @@ export const generateTitles = async ({ keyword, category = 'General' }) => {
     system:
       'You are an editorial headline strategist. Return exactly five high-intent, click-worthy blog titles, one per line, with no numbering, quotes, or extra commentary.',
     prompt: `Generate five blog title options for the keyword "${safeKeyword}" in the "${safeCategory}" category.`,
-    maxTokens: 512,
+    maxTokens: 8000,
   })
 }
 
@@ -122,7 +122,7 @@ export const prepareImagePrompt = async ({ prompt, style = 'Realistic' }) => {
     system:
       'You are an expert prompt engineer for text-to-image models. Expand the user idea into a single, richly detailed image generation brief covering subject, composition, lighting, color, mood, and style. Keep it under 120 words.',
     prompt: `Create a production-ready image prompt for: "${safePrompt}". Target style: ${safeStyle}.`,
-    maxTokens: 512,
+    maxTokens: 8000,
   })
 }
 
@@ -134,7 +134,7 @@ export const reviewResume = async ({ role, resume }) => {
     system:
       'You are an expert technical recruiter and resume coach. Review resumes concisely: give an overall score out of 100, list what works, and list specific, actionable improvements. Use plain text with short bullet points.',
     prompt: `Review this resume for the role of "${safeRole}". Provide a score, strengths, and prioritized improvements.\n\nResume:\n${safeResume}`,
-    maxTokens: 1536,
+    maxTokens: 8000,
   })
 }
 

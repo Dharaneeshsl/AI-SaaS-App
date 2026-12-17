@@ -31,6 +31,13 @@ const mimeTypes = {
   '.woff2': 'font/woff2',
 }
 
+const securityHeaders = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+}
+
 const send = (res, status, body, headers = {}) => {
   res.writeHead(status, headers)
   res.end(body)
@@ -107,7 +114,7 @@ const server = http.createServer((req, res) => {
 
     send(res, 200, req.method === 'HEAD' ? undefined : data, {
       'content-type': type,
-      'x-content-type-options': 'nosniff',
+      ...securityHeaders,
       'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
     })
   })
@@ -117,6 +124,14 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
   console.error('dist/ is missing. Run "npm run build" first.')
   process.exit(1)
 }
+
+const shutdown = () => {
+  server.close(() => process.exit(0))
+  server.closeIdleConnections?.()
+  setTimeout(() => process.exit(0), 5_000).unref()
+}
+process.on('SIGTERM', shutdown)
+process.on('SIGINT', shutdown)
 
 server.listen(port, host, () => {
   console.log(`Frontend preview: http://${host}:${server.address().port}/`)

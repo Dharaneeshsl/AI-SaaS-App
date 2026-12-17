@@ -68,6 +68,8 @@ const readFrontendEnv = () => {
       process.env.VITE_API_BASE_URL || fromFile.VITE_API_BASE_URL || 'http://127.0.0.1:8787',
     VITE_CLERK_PUBLISHABLE_KEY:
       process.env.VITE_CLERK_PUBLISHABLE_KEY || fromFile.VITE_CLERK_PUBLISHABLE_KEY || '',
+    VITE_SUPPORT_EMAIL:
+      process.env.VITE_SUPPORT_EMAIL || fromFile.VITE_SUPPORT_EMAIL || '',
   }
 }
 
@@ -81,6 +83,23 @@ const readSourceFiles = async (dir) => {
   )
 
   return files.flat()
+}
+
+// Rollup's native binary can be blocked by OS code-integrity policies (for
+// example Windows Smart App Control). Fall back to Rollup's official
+// WebAssembly build, which has the same API, when the native module fails.
+const loadRollup = async () => {
+  try {
+    return await import('rollup')
+  } catch (error) {
+    try {
+      const wasm = await import('@rollup/wasm-node')
+      console.warn(`[build] Native Rollup unavailable (${error.cause?.code || error.code || error.message}); using @rollup/wasm-node.`)
+      return wasm
+    } catch {
+      throw error
+    }
+  }
 }
 
 const getTailwindCandidates = async () => {
@@ -163,7 +182,7 @@ const buildApp = async () => {
   process.env.NODE_ENV = 'production'
 
   const [{ rollup }, { nodeResolve }, commonjs, { babel }, terser, tailwindcss] = await Promise.all([
-    import('rollup'),
+    loadRollup(),
     import('@rollup/plugin-node-resolve'),
     import('@rollup/plugin-commonjs'),
     import('@rollup/plugin-babel'),

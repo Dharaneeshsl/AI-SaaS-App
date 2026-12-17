@@ -55,3 +55,14 @@ test('navigation, sidebar links, landing pricing plans, and redirects work seaml
   await page.getByRole('button', { name: 'Home' }).click()
   await expect(page.getByRole('button', { name: 'Start creating now' })).toBeVisible()
 })
+
+test('terms and privacy pages are reachable from the footer', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Terms of Service' }).click()
+  await expect(page).toHaveURL(/\/terms$/)
+  await expect(page.getByRole('heading', { name: 'Terms of Service', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: 'Privacy Policy' }).click()
+  await expect(page).toHaveURL(/\/privacy$/)
+  await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible()
+  await expect(page.getByText('Anthropic', { exact: false }).first()).toBeVisible()
+})

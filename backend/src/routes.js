@@ -149,6 +149,7 @@ export const routeRequest = async (req, res, pathname) => {
         clerkConfigured: config.hasClerkSecret,
         openAiConfigured: config.hasOpenAiKey,
         mediaMode: config.hasOpenAiKey ? 'provider-live' : 'demo-preview',
+        storage: config.mongoUri ? 'mongodb' : 'local-json',
       },
     })
   }

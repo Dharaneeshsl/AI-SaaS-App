@@ -18,6 +18,14 @@ let loading = null
 let writeQueue = Promise.resolve()
 let mongoPromise = null
 let mongoDatabase = null
+let mongoClient = null
+
+export const closeStore = async () => {
+  const client = mongoClient
+  mongoClient = null
+  mongoPromise = null
+  if (client) await client.close().catch(() => {})
+}
 
 const mongoCollection = async () => {
   if (!config.mongoUri) return null
@@ -25,6 +33,7 @@ const mongoCollection = async () => {
     mongoPromise = import('mongodb').then(async ({ MongoClient }) => {
       const client = new MongoClient(config.mongoUri, { serverSelectionTimeoutMS: 5000 })
       await client.connect()
+      mongoClient = client
       mongoDatabase = client.db(config.mongoDatabase)
       const collection = mongoDatabase.collection('creations')
       await collection.createIndex({ user_id: 1, created_at: -1 })
@@ -32,7 +41,13 @@ const mongoCollection = async () => {
       return collection
     }).catch((error) => {
       mongoPromise = null
-      console.warn(`[store] MongoDB unavailable (${error.message}). Falling back to local store.`)
+      if (config.nodeEnv === 'production') {
+        // Never silently write production data to local disk: it would be lost
+        // on redeploy and diverge across instances.
+        console.error(`[store] MongoDB unavailable (${error.message}).`)
+        throw Object.assign(new Error('Storage is temporarily unavailable. Please try again shortly.'), { status: 503 })
+      }
+      console.warn(`[store] MongoDB unavailable (${error.message}). Falling back to local store (development only).`)
       return null
     })
   }

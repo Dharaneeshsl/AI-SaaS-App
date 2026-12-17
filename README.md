@@ -26,11 +26,13 @@ Copy `backend/.env.example` to `backend/.env` and `frontend/AI-SASS/.env.example
 | Variable | Purpose |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Live articles, titles, resume reviews, and image briefs |
-| `AI_MODEL` | Claude model supported by your provider account |
+| `AI_MODEL` | Claude model; defaults to `claude-opus-5-5` |
+| `AI_FALLBACK_MODEL` | Model that answers when the primary model declines a request (default `claude-opus-4-8`; `none` disables) |
 | `OPENAI_API_KEY` | Actual image generation, background removal, and object removal |
 | `IMAGE_MODEL` | Image model; defaults to `gpt-image-1.5` |
 | `CLERK_SECRET_KEY` | Server verification of Clerk session tokens |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Frontend Clerk sign-in and configured billing UI |
+| `VITE_SUPPORT_EMAIL` | Contact address shown on the Terms and Privacy pages |
 | `FRONTEND_ORIGIN` | Allowed frontend origin |
 | `ALLOW_DEMO_AUTH` | Explicit demo identity override; keep false in production |
 | `DATA_DIR` | Creations storage directory, relative to backend process working directory |
@@ -77,6 +79,25 @@ POST /api/creations/:id/like
 Protected requests require `Authorization: Bearer <Clerk session token>`. Development demo requests may use `x-user-id` when enabled. Media payloads use `imageData` (base64 data URL), optional `fileName`, and `objectName` for object removal.
 
 The preview server proxies `/api` to `http://127.0.0.1:8787`; override with `API_PROXY_ORIGIN`. Set `FRONTEND_PORT` to change the root launcher's frontend port. Deployed builds use same-origin API requests when their configured backend URL is loopback. Configure a public API base or reverse proxy for deployment.
+
+## Deploy with Docker
+
+```sh
+docker build -t quick-ai \
+  --build-arg VITE_CLERK_PUBLISHABLE_KEY=pk_live_... \
+  --build-arg VITE_SUPPORT_EMAIL=support@example.com .
+docker run -p 8080:8080 -v quickai-data:/app/data \
+  -e CLERK_SECRET_KEY=... -e ANTHROPIC_API_KEY=... -e OPENAI_API_KEY=... \
+  -e MONGODB_URI=... -e FRONTEND_ORIGIN=https://your-domain quick-ai
+```
+
+The image serves the app on port 8080 and proxies `/api` to the API, which listens only inside the container. It runs as a non-root user, has a health check at `/api/health`, and shuts down cleanly on `SIGTERM`. In production the backend logs a warning at startup for each missing setting (Clerk, MongoDB, provider keys, a wildcard origin), and refuses to fall back to local files when a configured MongoDB is unreachable. Put it behind HTTPS (a load balancer or reverse proxy) and set `TRUST_PROXY=true` only there.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs verify, smoke, and browser tests and builds the image on every push and pull request.
+
+## Legal pages
+
+`/terms` and `/privacy` are linked from the footer. They are a starting template: have them reviewed for your jurisdiction, company name, and providers before launch.
 
 ## Production configuration
 

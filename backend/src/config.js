@@ -21,7 +21,9 @@ export const config = {
   clerkSecretKey: process.env.CLERK_SECRET_KEY || '',
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
   hasAnthropicKey: Boolean(process.env.ANTHROPIC_API_KEY),
-  anthropicModel: process.env.AI_MODEL || 'claude-opus-4-8',
+  anthropicModel: process.env.AI_MODEL || 'claude-opus-5-5',
+  // Server-side refusal fallback model. Set AI_FALLBACK_MODEL=none to disable.
+  anthropicFallbackModel: process.env.AI_FALLBACK_MODEL === 'none' ? '' : (process.env.AI_FALLBACK_MODEL || 'claude-opus-4-8'),
   dataDir: process.env.DATA_DIR || 'data',
   mongoUri: process.env.MONGODB_URI || '',
   mongoDatabase: process.env.MONGODB_DATABASE || 'quickai',
